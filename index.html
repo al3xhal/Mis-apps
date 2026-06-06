@@ -80,7 +80,7 @@ select option{background:var(--surface-2);}
 
 /* ====== SCROLL AREA ====== */
 #views{flex:1;overflow:hidden;position:relative;}
-.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:calc(var(--safe-t)+60px) 0 calc(var(--nav-h)+var(--safe-b)+12px);display:none;-webkit-overflow-scrolling:touch;}
+.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:calc(var(--safe-t)+108px) 0 calc(var(--nav-h)+var(--safe-b)+12px);display:none;-webkit-overflow-scrolling:touch;}
 .view.active{display:block;}
 .view::-webkit-scrollbar{display:none;}
 .inner{padding:0 16px;}
@@ -759,7 +759,14 @@ function renderAll(){
   else if(tab==="habit")renderHabits();
   else if(tab==="metrics")renderMetrics();
   else if(tab==="set")renderSettings();
+  syncLayout();
   save();
+}
+function syncLayout(){
+  const hdr=document.querySelector('.vhead');
+  if(!hdr)return;
+  const h=Math.ceil(hdr.getBoundingClientRect().height);
+  if(h>20)document.querySelectorAll('.view').forEach(v=>{v.style.paddingTop=h+'px';});
 }
 
 // ═══════════════════════════════════════════
@@ -1447,6 +1454,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>switchTab(b.dat
 document.querySelectorAll(".sheet").forEach(s=>s.style.display="none");
 renderAll();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+window.addEventListener("resize",syncLayout);
 // Test API (no-op en producción, útil para pruebas funcionales)
 window.__plano={openNewProject,openEditProject,openNewTask,openEditTask,openNewHabit,openEditHabit,
   toggleTask,toggleHabit,taskProgress,taskById,habitById,projById,projectProgress,getStreak,getAdherence,
